@@ -1,0 +1,18 @@
+package com.cakeshop.repository;
+
+import com.cakeshop.entity.Payment;
+import com.cakeshop.enums.PaymentStatus;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface PaymentRepository extends JpaRepository<Payment, Long> {
+
+    Optional<Payment> findByOrderId(Long orderId);
+
+    Optional<Payment> findByTransactionId(String transactionId);
+
+    Optional<Payment> findByGatewayOrderId(String gatewayOrderId);
+}

@@ -1,0 +1,80 @@
+# Application Configuration
+spring:
+  application:
+    name: cakeshop
+  
+  # Database Configuration (uses env vars in Docker, H2 fallback for local dev)
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:cakeshopdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  
+  # JPA Configuration
+  jpa:
+    database-platform: ${SPRING_JPA_DATABASE_PLATFORM:org.hibernate.dialect.H2Dialect}
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:create-drop}
+    show-sql: ${SPRING_JPA_SHOW_SQL:true}
+    properties:
+      hibernate:
+        format_sql: true
+  
+  # H2 Console (disabled when using PostgreSQL)
+  h2:
+    console:
+      enabled: ${H2_CONSOLE_ENABLED:true}
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+# Server Configuration
+server:
+  port: ${SERVER_PORT:8060}
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:cakeshop-super-secret-key-for-jwt-token-generation-make-it-long-enough-256-bits}
+  expiration: ${JWT_EXPIRATION:86400000}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
+
+# OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+    disable-swagger-default-url: true
+
+# Logging
+logging:
+  level:
+    com.cakeshop: ${LOG_LEVEL:DEBUG}
+    org.hibernate.SQL: ${LOG_LEVEL_SQL:DEBUG}
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# Mail Configuration (Gmail SMTP)
+spring.mail:
+  host: smtp.gmail.com
+  port: 587
+  username: ${SPRING_MAIL_USERNAME:}
+  password: ${SPRING_MAIL_PASSWORD:}
+  properties:
+    mail:
+      smtp:
+        auth: true
+        starttls:
+          enable: true
+
+# Notification API Configuration
+notification:
+  client:
+    id: ${NOTIFICATION_CLIENT_ID:}
+    secret: ${NOTIFICATION_CLIENT_SECRET:}
+
+# Razorpay Payment Gateway
+razorpay:
+  key-id: ${RAZORPAY_KEY_ID:rzp_test_dummy}
+  key-secret: ${RAZORPAY_KEY_SECRET:dummy_secret}

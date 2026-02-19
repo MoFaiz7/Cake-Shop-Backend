@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # ==============================
+  # 1. The Cakeshop Application
+  # ==============================
+  cakeshop-api:
+    build: .
+    container_name: cakeshop-api-container
+    ports:
+      - "${SERVER_PORT:-8060}:8060"
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - SERVER_PORT=8060
+      # Database Configuration
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}
+
+      # JPA/Hibernate Settings
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=${SPRING_JPA_HIBERNATE_DDL_AUTO:-update}
+      - SPRING_JPA_SHOW_SQL=${SPRING_JPA_SHOW_SQL:-true}
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.PostgreSQLDialect
+
+      # JWT Security Configuration
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRATION=${JWT_EXPIRATION}
+      - JWT_REFRESH_EXPIRATION=${JWT_REFRESH_EXPIRATION}
+
+      # Notification API Configuration
+      - NOTIFICATION_CLIENT_ID=${NOTIFICATION_CLIENT_ID}
+      - NOTIFICATION_CLIENT_SECRET=${NOTIFICATION_CLIENT_SECRET}
+
+      # Email Configuration
+      - SPRING_MAIL_USERNAME=${SPRING_MAIL_USERNAME}
+      - SPRING_MAIL_PASSWORD=${SPRING_MAIL_PASSWORD}
+
+      # Razorpay Payment Gateway
+      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID}
+      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET}
+    networks:
+      - cakeshop-network
+
+  # ==============================
+  # 2. PostgreSQL Database
+  # ==============================
+  postgres:
+    image: postgres:16-alpine
+    container_name: cakeshop-postgres
+    restart: always
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cakeshop-network
+
+networks:
+  cakeshop-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
